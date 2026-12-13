@@ -2,6 +2,10 @@ const express = require("express")
 const router = express.Router()
 
 const Producto = require("../models/producto")
+const Categoria = require("../models/categoria")
+
+// Express 5 envia automaticamente los errores de las funciones async
+// al manejador de errores de server.js, por eso no hace falta try/catch aqui.
 
 // listar
 router.get("/", async (req,res) => {
@@ -15,21 +19,39 @@ router.get("/", async (req,res) => {
 // crear
 router.post("/", async (req,res) => {
 
+    if (req.body.categoria && !(await Categoria.exists({ _id: req.body.categoria }))) {
+        return res.status(400).json({
+            mensaje:"La categoria indicada no existe"
+        })
+    }
+
     const nuevoProducto = new Producto(req.body)
 
     const productoGuardado = await nuevoProducto.save()
 
-    res.json(productoGuardado)
+    res.status(201).json(productoGuardado)
 })
 
 // actualizar
 router.put("/:id", async (req,res) => {
 
+    if (req.body.categoria && !(await Categoria.exists({ _id: req.body.categoria }))) {
+        return res.status(400).json({
+            mensaje:"La categoria indicada no existe"
+        })
+    }
+
     const productoActualizado = await Producto.findByIdAndUpdate(
         req.params.id,
         req.body,
-        {new:true}
+        { returnDocument: "after", runValidators: true }
     )
+
+    if (!productoActualizado) {
+        return res.status(404).json({
+            mensaje:"Producto no encontrado"
+        })
+    }
 
     res.json(productoActualizado)
 })
@@ -37,7 +59,13 @@ router.put("/:id", async (req,res) => {
 // eliminar
 router.delete("/:id", async (req,res) => {
 
-    await Producto.findByIdAndDelete(req.params.id)
+    const productoEliminado = await Producto.findByIdAndDelete(req.params.id)
+
+    if (!productoEliminado) {
+        return res.status(404).json({
+            mensaje:"Producto no encontrado"
+        })
+    }
 
     res.json({
         mensaje:"Producto eliminado"

@@ -50,6 +50,7 @@ tienda-ropa/
 
    ```bash
    cd backend
+   cp .env.example .env
    npm install
    npm run dev
    ```
@@ -58,9 +59,20 @@ tienda-ropa/
 
    ```bash
    cd frontend
+   cp .env.example .env
    npm install
    npm run dev
    ```
+
+### Variables de entorno
+
+| Archivo         | Variable       | Valor por defecto                          |
+|-----------------|----------------|--------------------------------------------|
+| `backend/.env`  | `PORT`         | `3000`                                     |
+| `backend/.env`  | `MONGO_URI`    | `mongodb://127.0.0.1:27017/tiendaRopa`     |
+| `frontend/.env` | `VITE_API_URL` | `http://localhost:3000/api`                |
+
+Si no creas los archivos `.env`, se usan los valores por defecto.
 
 4. Abre http://localhost:5173 en el navegador.
 
@@ -77,7 +89,7 @@ Dirección base: `http://localhost:3000/api`
 | GET    | `/categorias`     | Lista las categorías |
 | POST   | `/categorias`     | Crea una categoría   |
 | PUT    | `/categorias/:id` | Edita una categoría  |
-| DELETE | `/categorias/:id` | Elimina una categoría|
+| DELETE | `/categorias/:id` | Elimina una categoría (responde `409` si todavía tiene productos) |
 
 ### Productos
 
@@ -88,6 +100,17 @@ Dirección base: `http://localhost:3000/api`
 | PUT    | `/productos/:id`                           | Edita un producto                             |
 | DELETE | `/productos/:id`                           | Elimina un producto con todas sus variaciones |
 | DELETE | `/productos/:id/variaciones/:variacionId`  | Elimina una sola variación                    |
+
+### Errores
+
+La API responde siempre en JSON:
+
+| Código | Cuándo                                                       |
+|--------|--------------------------------------------------------------|
+| `400`  | Datos inválidos (precio negativo, falta el nombre, id mal formado, JSON roto) |
+| `404`  | El producto, la categoría o la ruta no existen               |
+| `409`  | Se intenta borrar una categoría que tiene productos          |
+| `500`  | Error inesperado del servidor                                |
 
 ### Ejemplo: crear un producto
 

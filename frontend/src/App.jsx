@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
 
+// La direccion de la API viene del archivo .env (VITE_API_URL)
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api"
+
+// Saca un mensaje entendible de un error de axios
+const mensajeDeError = (error) => {
+  const data = error.response?.data
+  if (data?.errores) return data.errores.join("\n")
+  if (data?.mensaje) return data.mensaje
+  return "No se pudo conectar con el servidor"
+}
+
 function App() {
 
   const [categorias, setCategorias] = useState([])
@@ -21,21 +32,21 @@ function App() {
   }, [])
 
   const obtenerCategorias = async () => {
-
-    const res = await axios.get(
-      "http://localhost:3000/api/categorias"
-    )
-
-    setCategorias(res.data)
+    try {
+      const res = await axios.get(`${API_URL}/categorias`)
+      setCategorias(res.data)
+    } catch (error) {
+      alert("Error al cargar categorias: " + mensajeDeError(error))
+    }
   }
 
   const obtenerProductos = async () => {
-
-    const res = await axios.get(
-      "http://localhost:3000/api/productos"
-    )
-
-    setProductos(res.data)
+    try {
+      const res = await axios.get(`${API_URL}/productos`)
+      setProductos(res.data)
+    } catch (error) {
+      alert("Error al cargar productos: " + mensajeDeError(error))
+    }
   }
 
   const guardarCategoria = async () => {
@@ -45,18 +56,18 @@ function App() {
       return
     }
 
-    await axios.post(
-      "http://localhost:3000/api/categorias",
-      {
+    try {
+      await axios.post(`${API_URL}/categorias`, {
         nombre:nombreCategoria
-      }
-    )
+      })
 
-    setNombreCategoria("")
+      setNombreCategoria("")
+      obtenerCategorias()
+      alert("Categoria guardada")
 
-    obtenerCategorias()
-
-    alert("Categoria guardada")
+    } catch (error) {
+      alert(mensajeDeError(error))
+    }
   }
 
   const guardarProducto = async () => {
@@ -68,14 +79,15 @@ function App() {
       return
     }
 
-    await axios.post(
-      "http://localhost:3000/api/productos",
-      {
+    if (isNaN(precio) || isNaN(stock) || Number(precio) < 0 || Number(stock) < 0) {
+      alert("Precio y stock deben ser numeros mayores o iguales a 0")
+      return
+    }
 
+    try {
+      await axios.post(`${API_URL}/productos`, {
         nombre:nombreProducto,
-
         categoria:categoria,
-
         variaciones:[
           {
             color:color,
@@ -84,30 +96,35 @@ function App() {
             stock:Number(stock)
           }
         ]
-      }
-    )
+      })
 
-    setNombreProducto("")
-    setCategoria("")
-    setColor("")
-    setTalla("")
-    setPrecio("")
-    setStock("")
+      setNombreProducto("")
+      setCategoria("")
+      setColor("")
+      setTalla("")
+      setPrecio("")
+      setStock("")
 
-    obtenerProductos()
+      obtenerProductos()
+      alert("Producto guardado")
 
-    alert("Producto guardado")
+    } catch (error) {
+      alert(mensajeDeError(error))
+    }
   }
 
   const eliminarVariacion = async (productoId, variacionId) => {
+    try {
+      const res = await axios.delete(
+        `${API_URL}/productos/${productoId}/variaciones/${variacionId}`
+      )
 
-    const res = await axios.delete(
-      `http://localhost:3000/api/productos/${productoId}/variaciones/${variacionId}`
-    )
+      obtenerProductos()
+      alert(res.data.mensaje)
 
-    obtenerProductos()
-
-    alert(res.data.mensaje)
+    } catch (error) {
+      alert(mensajeDeError(error))
+    }
   }
 
   return (
@@ -290,7 +307,7 @@ function App() {
                     </td>
 
                     <td style={tdStyle}>
-                      S/ {v.precio || producto.precio}
+                      S/ {v.precio}
                     </td>
 
                     <td style={tdStyle}>
