@@ -4,6 +4,8 @@ Aplicación web para gestionar el inventario de una tienda de ropa: categorías 
 
 Hecha con el stack **MERN**: MongoDB, Express, React y Node.js.
 
+![Captura de la aplicación: formularios de categorías y productos, y tabla de productos registrados](docs/captura.png)
+
 ## Funcionalidades
 
 - Registrar y listar **categorías** (Polos, Pantalones, Zapatillas, etc.).
@@ -29,7 +31,14 @@ tienda-ropa/
 │   └── server.js      # Servidor Express y conexión a MongoDB
 └── frontend/
     └── src/
-        └── App.jsx    # Interfaz principal
+        ├── components/
+        │   ├── FormCategoria.jsx   # Formulario de categorías
+        │   ├── FormProducto.jsx    # Formulario de productos
+        │   └── TablaProductos.jsx  # Tabla con las variaciones
+        ├── services/
+        │   └── api.js              # Todas las llamadas al backend
+        ├── styles.js               # Estilos compartidos
+        └── App.jsx                 # Junta los componentes y guarda los datos
 ```
 
 ## Requisitos
