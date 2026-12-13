@@ -1,0 +1,23 @@
+# Dependencias (se reinstalan con "npm install")
+node_modules/
+
+# Variables de entorno (pueden tener contraseñas o claves)
+.env
+.env.*
+!.env.example
+
+# Build del frontend
+dist/
+dist-ssr/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -44,4 +44,33 @@ router.delete("/:id", async (req,res) => {
     })
 })
 
+// eliminar una sola variacion
+router.delete("/:id/variaciones/:variacionId", async (req,res) => {
+
+    const producto = await Producto.findByIdAndUpdate(
+        req.params.id,
+        { $pull: { variaciones: { _id: req.params.variacionId } } },
+        { returnDocument: "after" }
+    )
+
+    if (!producto) {
+        return res.status(404).json({
+            mensaje:"Producto no encontrado"
+        })
+    }
+
+    // si ya no le quedan variaciones, se elimina el producto
+    if (producto.variaciones.length === 0) {
+        await Producto.findByIdAndDelete(req.params.id)
+
+        return res.json({
+            mensaje:"Variacion eliminada. El producto se elimino porque ya no tenia variaciones"
+        })
+    }
+
+    res.json({
+        mensaje:"Variacion eliminada"
+    })
+})
+
 module.exports = router

@@ -99,15 +99,15 @@ function App() {
     alert("Producto guardado")
   }
 
-  const eliminarProducto = async (id) => {
+  const eliminarVariacion = async (productoId, variacionId) => {
 
-    await axios.delete(
-      `http://localhost:3000/api/productos/${id}`
+    const res = await axios.delete(
+      `http://localhost:3000/api/productos/${productoId}/variaciones/${variacionId}`
     )
 
     obtenerProductos()
 
-    alert("Producto eliminado")
+    alert(res.data.mensaje)
   }
 
   return (
@@ -269,9 +269,9 @@ function App() {
             {
               productos.map((producto) => (
 
-                producto.variaciones.map((v,index) => (
+                producto.variaciones.map((v) => (
 
-                  <tr key={producto._id + index}>
+                  <tr key={v._id}>
 
                     <td style={tdStyle}>
                       {producto.nombre}
@@ -302,7 +302,7 @@ function App() {
                       <button
                         style={botonEliminar}
                         onClick={() =>
-                          eliminarProducto(producto._id)
+                          eliminarVariacion(producto._id, v._id)
                         }
                       >
                         Eliminar
